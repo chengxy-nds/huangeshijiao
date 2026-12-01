@@ -37,6 +37,9 @@ $dashStr      = ([string][char]0x2014) + ([string][char]0x2014)
 $notButRegex  = '\u4e0d\u662f[^\uff0c\u3002\uff01\uff1f\r\n]{1,22}[\uff0c,]?\s*\u800c\u662f'
 $althButRegex = '\u867d\u7136[^\uff0c\u3002\uff01\uff1f\r\n]{1,25}[\uff0c,]?\s*(?:\u4f46\u662f|\u4f46|\u53ef)'
 $tipBoxRegex  = '^>\s*\*?\*?(?:\u907f\u5751|\u63d0\u793a|\u6ce8\u610f|\u5c0f\u8d34\u58eb)[\uff1a:]'
+$qishiRegex   = '\u5176\u5b9e'
+$selfQARegex  = '[\uff1f?]\s*\u5176\u5b9e'
+$jiAdjRegex   = '\u6781(?:\u7b80\u5355|\u51b7\u9759|\u7cbe\u660e|\u6b7b|\u96be\u559d|\u5c11|\u6df1)'
 $endPunctRe   = '[\u3002\uff01\uff1f?~\u201d"\u2019\x27=+\*]$'
 $picPrefix    = '*' + [char]0x3010
 $num1 = ([string][char]0x7b2c) + [char]0x4e00
@@ -153,6 +156,19 @@ foreach ($rawPath in $Paths) {
     }
     if ($tipLines.Count -gt 0) {
         $fails.Add('Banned tip blockquote detected: ' + ($tipLines -join ', '))
+    }
+
+    # 4b. Stealth AI habit warnings (Qishi frequency, self-Q&A board transition, Ji+adj)
+    $qishiCnt = ([regex]::Matches($text, $qishiRegex)).Count
+    if ($qishiCnt -gt 3) {
+        $warns.Add("Filler word 'qishi' repeated too often ($qishiCnt>3)")
+    }
+    if ([regex]::IsMatch($text, $selfQARegex)) {
+        $warns.Add("Self-Q&A board transition ('?...qishi') detected")
+    }
+    $jiAdjCnt = ([regex]::Matches($text, $jiAdjRegex)).Count
+    if ($jiAdjCnt -ge 2) {
+        $warns.Add("Overused 'ji+adj' AI phrasing ($jiAdjCnt hits)")
     }
 
     # 5. Custom Markdown markers
