@@ -74,6 +74,34 @@ foreach ($rawPath in $Paths) {
         }
     }
 
+    # 0. Title check (from filename BaseName when Chinese title present)
+    $title = $item.BaseName
+    $titleHan = ([regex]::Matches($title, '[\u4e00-\u9fff]')).Count
+    if ($titleHan -ge 4) {
+        $titleLen = $title.Length
+        if ($titleLen -gt 24) {
+            $fails.Add("Title too long ($titleLen>24, target 10-19)")
+        } elseif ($titleLen -lt 10 -or $titleLen -gt 19) {
+            $warns.Add("Title length $titleLen outside 10-19 range")
+        }
+        $ancHits = @($rules.title_banned_ancient | Where-Object { $title.Contains($_) })
+        if ($ancHits.Count -gt 0) {
+            $fails.Add('Title contains banned ancient term: ' + ($ancHits -join ', '))
+        }
+        $tSensHits = @($rules.net_sensitive_words | Where-Object { $title.Contains($_) })
+        if ($tSensHits.Count -gt 0) {
+            $fails.Add('Title contains sensitive word: ' + ($tSensHits -join ', '))
+        }
+        $tPatHits = @($rules.title_banned_patterns | Where-Object { $title -match $_ })
+        if ($tPatHits.Count -gt 0) {
+            $fails.Add('Title hits banned template/toxic pattern: ' + ($tPatHits -join ', '))
+        }
+        $tClicheHits = @($rules.title_warn_cliches | Where-Object { $title.Contains($_) })
+        if ($tClicheHits.Count -gt 0) {
+            $warns.Add('Title uses AI cliche metaphor: ' + ($tClicheHits -join ', '))
+        }
+    }
+
     # 1. Slogan check
     $sloganId = $null
     if ($bodyLines.Count -gt 0) {
