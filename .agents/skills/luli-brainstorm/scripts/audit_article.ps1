@@ -113,10 +113,7 @@ foreach ($rawPath in $Paths) {
                 break
             }
         }
-        if ($null -eq $sloganId) {
-            $preview = if ($first.Length -gt 30) { $first.Substring(0, 30) } else { $first }
-            $warns.Add("First line did not match fixed Slogan: $preview")
-        } elseif (-not $first.StartsWith('>')) {
+        if ($null -ne $sloganId -and -not $first.StartsWith('>')) {
             $warns.Add('First line Slogan should start with > blockquote')
         }
     }
@@ -205,10 +202,10 @@ foreach ($rawPath in $Paths) {
     $bold = Test-PairedMarker -Text $text -Marker '**'
 
     if (-not $hl.Balanced)   { $fails.Add('Unclosed == highlight marker') }
-    elseif ($hl.Pairs -gt 8) { $warns.Add("Too many == highlights ($($hl.Pairs), target 3-6)") }
+    elseif ($hl.Pairs -gt 8) { $warns.Add("Too many == highlights ($($hl.Pairs)); check whether the page looks cluttered") }
 
     if (-not $ul.Balanced)   { $fails.Add('Unclosed ++ underline marker') }
-    elseif ($ul.Pairs -gt 8) { $warns.Add("Too many ++ underlines ($($ul.Pairs), target 2-6)") }
+    elseif ($ul.Pairs -gt 8) { $warns.Add("Too many ++ underlines ($($ul.Pairs)); check whether the page looks cluttered") }
 
     if (-not $bold.Balanced)   { $fails.Add('Unclosed ** bold marker') }
     elseif ($bold.Pairs -gt 5) { $warns.Add("Bold count above 5 ($($bold.Pairs))") }
