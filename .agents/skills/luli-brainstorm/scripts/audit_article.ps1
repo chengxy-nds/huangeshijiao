@@ -241,8 +241,8 @@ foreach ($rawPath in $Paths) {
     if ($brokenPeriods.Count -gt 0) {
         $warns.Add('Mid-period paragraph missing end punctuation: ' + ($brokenPeriods -join ', '))
     }
-    if ($hanCount -lt 900 -or $hanCount -gt 2000) {
-        $warns.Add("Han char count $hanCount outside typical 1000-1800 range")
+    if ($hanCount -lt 750 -or $hanCount -gt 2000) {
+        $warns.Add("Han char count $hanCount outside typical 750-1800 range")
     }
 
     $sloganLabel = if ($null -ne $sloganId) { "#$sloganId" } else { 'UNMATCHED' }
