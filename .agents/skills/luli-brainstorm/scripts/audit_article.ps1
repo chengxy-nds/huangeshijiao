@@ -79,10 +79,10 @@ foreach ($rawPath in $Paths) {
     $titleHan = ([regex]::Matches($title, '[\u4e00-\u9fff]')).Count
     if ($titleHan -ge 4) {
         $titleLen = $title.Length
-        if ($titleLen -gt 24) {
-            $fails.Add("Title too long ($titleLen>24, target 10-19)")
-        } elseif ($titleLen -lt 10 -or $titleLen -gt 19) {
-            $warns.Add("Title length $titleLen outside 10-19 range")
+        if ($titleLen -gt 25) {
+            $fails.Add("Title too long ($titleLen>25, target 10-21 or 6-9)")
+        } elseif ($titleLen -lt 6 -or $titleLen -gt 21) {
+            $warns.Add("Title length $titleLen outside 6-21 range")
         }
         $ancHits = @($rules.title_banned_ancient | Where-Object { $title.Contains($_) })
         if ($ancHits.Count -gt 0) {
