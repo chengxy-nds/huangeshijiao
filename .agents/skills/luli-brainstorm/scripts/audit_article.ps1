@@ -92,6 +92,10 @@ foreach ($rawPath in $Paths) {
         if ($tSensHits.Count -gt 0) {
             $fails.Add('Title contains sensitive word: ' + ($tSensHits -join ', '))
         }
+        $tBanHits = @($rules.wechat_banned_words | Where-Object { $title.Contains($_) })
+        if ($tBanHits.Count -gt 0) {
+            $fails.Add('Title contains WeChat prohibited word: ' + ($tBanHits -join ', '))
+        }
         $tPatHits = @($rules.title_banned_patterns | Where-Object { $title -match $_ })
         if ($tPatHits.Count -gt 0) {
             $fails.Add('Title hits banned template/toxic pattern: ' + ($tPatHits -join ', '))
@@ -122,6 +126,16 @@ foreach ($rawPath in $Paths) {
     $netHits = Find-WordHits -Lines $lines -Words $rules.net_sensitive_words
     if ($netHits.Count -gt 0) {
         $fails.Add('Sensitive words hit: ' + ($netHits -join ', '))
+    }
+
+    $wxBanHits = Find-WordHits -Lines $lines -Words $rules.wechat_banned_words
+    if ($wxBanHits.Count -gt 0) {
+        $fails.Add('WeChat prohibited words hit: ' + ($wxBanHits -join ', '))
+    }
+
+    $wxWarnHits = Find-WordHits -Lines $lines -Words $rules.wechat_ad_warn_words
+    if ($wxWarnHits.Count -gt 0) {
+        $warns.Add('WeChat risk/ad-claim phrase (verify context): ' + ($wxWarnHits -join ', '))
     }
 
     $connHits = Find-WordHits -Lines $lines -Words $rules.written_connectors
