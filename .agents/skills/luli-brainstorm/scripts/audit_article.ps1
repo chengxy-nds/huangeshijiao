@@ -135,11 +135,16 @@ foreach ($rawPath in $Paths) {
     if (-not $ul.Balanced)   { $fails.Add('Unclosed ++ underline marker') }
     if (-not $bold.Balanced) { $fails.Add('Unclosed ** bold marker') }
 
-    # 4. Mobile readability & punctuation sanity
+    # 4. Mobile readability, anti-AI-table & punctuation sanity
     $longParas = New-Object System.Collections.Generic.List[string]
     $brokenPeriods = New-Object System.Collections.Generic.List[string]
+    $tableLines = New-Object System.Collections.Generic.List[string]
     foreach ($bl in $bodyLines) {
         $t = $bl.Text
+        if ($t -match '^\|.+\|$') {
+            $tableLines.Add("L$($bl.Line)")
+            continue
+        }
         if ($t.StartsWith('#') -or $t.StartsWith('>') -or $t.StartsWith($picPrefix)) { continue }
         $pHan = ([regex]::Matches($t, '[\u4e00-\u9fff]')).Count
         if ($pHan -gt 140) {
@@ -148,6 +153,9 @@ foreach ($rawPath in $Paths) {
         if ($t.Contains($periodChar) -and ($t -notmatch $endPunctRe)) {
             $brokenPeriods.Add("L$($bl.Line)")
         }
+    }
+    if ($tableLines.Count -gt 0) {
+        $fails.Add('Markdown table in body (strong AI-manual signal; weave into prose): ' + ($tableLines -join ', '))
     }
     if ($longParas.Count -gt 0) {
         $warns.Add('Long paragraphs (>140 Han chars): ' + ($longParas -join ', '))
